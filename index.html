@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カワセネイター — 買わせない精霊</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", sans-serif; background:#10131f; color:#f2f0e6; min-height:100vh; padding:24px 16px 48px; }
+  .wrap { max-width:560px; margin:0 auto; }
+  header { text-align:center; margin-bottom:10px; }
+  header .sub { font-size:11px; letter-spacing:.35em; color:#8f96b8; }
+  header h1 { font-size:40px; font-weight:900; letter-spacing:.04em; margin:4px 0 2px; }
+  header h1 .accent { color:#ffd23f; }
+  header .tag { font-size:12px; color:#8f96b8; }
+  .genie { display:flex; justify-content:center; margin:14px 0 4px; }
+  .stats { display:flex; gap:10px; justify-content:center; margin:12px 0 18px; flex-wrap:wrap; }
+  .stat { border:2px solid #2c3352; border-radius:10px; padding:8px 14px; text-align:center; min-width:120px; background:#171b2e; }
+  .stat .k { font-size:10px; letter-spacing:.18em; color:#8f96b8; }
+  .stat .v { font-size:20px; font-weight:900; margin-top:2px; }
+  .card { background:#f2f0e6; color:#14161f; border-radius:16px; padding:22px; box-shadow:0 12px 0 #05060c; }
+  .card h2 { font-size:15px; letter-spacing:.1em; margin-bottom:12px; }
+  label { display:block; font-size:11px; font-weight:700; letter-spacing:.12em; color:#5a5e70; margin:12px 0 5px; }
+  input { width:100%; font-size:17px; font-weight:700; padding:11px 12px; border:2px solid #14161f; border-radius:8px; background:#fff; color:#14161f; }
+  .big-btn { width:100%; margin-top:18px; font-size:17px; font-weight:900; padding:14px; border:none; border-radius:10px; background:#e63329; color:#fff; cursor:pointer; letter-spacing:.06em; }
+  .big-btn:hover { background:#c9241b; }
+  .gauge-wrap { margin:4px 0 14px; }
+  .gauge-head { display:flex; justify-content:space-between; font-size:11px; font-weight:700; letter-spacing:.14em; color:#5a5e70; }
+  .gauge { height:18px; background:#d9d5c3; border:2px solid #14161f; border-radius:99px; overflow:hidden; margin-top:5px; }
+  .gauge-fill { height:100%; background:#e63329; width:100%; transition:width .6s cubic-bezier(.2,.9,.3,1); }
+  .q-count { font-size:11px; font-weight:700; letter-spacing:.16em; color:#8a7a1f; }
+  .question { font-size:21px; font-weight:900; line-height:1.5; margin:8px 0 4px; min-height:63px; }
+  .reaction { font-size:13px; color:#5a5e70; line-height:1.6; min-height:21px; margin-bottom:12px; }
+  .reaction b { color:#e63329; }
+  .choices { display:grid; gap:10px; }
+  .choice { font-size:16px; font-weight:800; text-align:left; padding:14px 16px; border:2px solid #14161f; border-radius:10px; background:#fff; color:#14161f; cursor:pointer; }
+  .choice:hover { background:#ffd23f; }
+  .giveup { display:block; margin:14px auto 0; background:none; border:none; color:#8f96b8; font-size:12px; cursor:pointer; text-decoration:underline; }
+  .verdict { text-align:center; }
+  .verdict .stamp { display:inline-block; font-size:30px; font-weight:900; border:4px solid #e63329; color:#e63329; border-radius:10px; padding:10px 22px; transform:rotate(-3deg); margin:10px 0 14px; letter-spacing:.05em; }
+  .verdict .stamp.buy { border-color:#1d7a3a; color:#1d7a3a; }
+  .verdict p { font-size:14px; line-height:1.8; color:#333; }
+  .verdict .saved { font-size:26px; font-weight:900; margin:10px 0 2px; }
+  .hidden { display:none !important; }
+  .collection { margin-top:22px; }
+  .collection h3 { font-size:11px; letter-spacing:.2em; color:#8f96b8; margin-bottom:8px; }
+  .collection ul { list-style:none; }
+  .collection li { display:flex; justify-content:space-between; gap:10px; background:#171b2e; border:2px solid #2c3352; border-radius:8px; padding:8px 12px; font-size:13px; margin-bottom:6px; }
+  .collection li .p { font-weight:900; color:#ffd23f; white-space:nowrap; }
+  .empty-note { font-size:12px; color:#5c6280; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="sub">THE ANTI-AKINATOR</div>
+    <h1>カワセ<span class="accent">ネイター</span></h1>
+    <div class="tag">買いたい物を相談すると、買わせない方向にしか質問しない精霊</div>
+  </header>
+
+  <div class="genie">
+    <svg width="120" height="110" viewBox="0 0 120 110" aria-label="カワセネイター">
+      <path d="M38 96 Q60 84 82 96 L88 106 L32 106 Z" fill="#ffd23f"/>
+      <rect x="52" y="88" width="16" height="10" rx="3" fill="#e63329"/>
+      <path d="M60 88 C38 78 34 58 42 44 C30 34 36 14 52 10 C58 2 70 2 76 10 C94 12 100 32 88 44 C96 58 90 80 60 88Z" fill="#4d6fe0"/>
+      <circle cx="50" cy="38" r="4.5" fill="#fff"/><circle cx="70" cy="38" r="4.5" fill="#fff"/>
+      <circle cx="50" cy="39" r="2.2" fill="#14161f"/><circle cx="70" cy="39" r="2.2" fill="#14161f"/>
+      <path d="M46 30 L56 27 M74 30 L64 27" stroke="#14161f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50 56 Q60 50 70 56" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M88 52 Q104 48 106 36" stroke="#4d6fe0" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M32 52 Q18 50 14 40" stroke="#4d6fe0" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="107" cy="33" r="5" fill="#e63329"/><circle cx="13" cy="37" r="5" fill="#e63329"/>
+    </svg>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">守った金額</div><div class="v" id="statSaved">¥0</div></div>
+    <div class="stat"><div class="k">買わずに済んだ数</div><div class="v" id="statCount">0 件</div></div>
+  </div>
+
+  <!-- 入力 -->
+  <div class="card" id="startCard">
+    <h2>買いたい物を言ってみなさい</h2>
+    <label>買いたい物</label>
+    <input id="itemName" type="text" placeholder="例：ワイヤレスイヤホン">
+    <label>金額（円）</label>
+    <input id="itemPrice" type="number" min="0" step="100" placeholder="例：12800">
+    <button class="big-btn" id="startBtn">精霊を呼び出す</button>
+  </div>
+
+  <!-- 質問 -->
+  <div class="card hidden" id="quizCard">
+    <div class="gauge-wrap">
+      <div class="gauge-head"><span>物欲ゲージ</span><span id="gaugeNum">100%</span></div>
+      <div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
+    </div>
+    <div class="q-count" id="qCount">第1問</div>
+    <div class="question" id="qText"></div>
+    <div class="reaction" id="qReaction">ふむ…<span id="targetName"></span>、か。本当に必要か、聞かせてもらおう。</div>
+    <div class="choices">
+      <button class="choice" id="choiceA"></button>
+      <button class="choice" id="choiceB"></button>
+    </div>
+    <button class="giveup" id="giveupBtn">もう買わない（降参する）</button>
+  </div>
+
+  <!-- 結論 -->
+  <div class="card hidden" id="endCard">
+    <div class="verdict">
+      <div style="font-size:11px; letter-spacing:.2em; color:#5a5e70;">精霊の結論</div>
+      <div class="stamp" id="stampText">買わなくていい</div>
+      <p id="endText"></p>
+      <div class="saved" id="endSaved"></div>
+      <div style="font-size:12px; color:#5a5e70;" id="endSavedSub"></div>
+      <button class="big-btn" id="againBtn">別の物も相談する</button>
+    </div>
+  </div>
+
+  <div class="collection">
+    <h3>買わなかった物コレクション</h3>
+    <ul id="collectionList"></ul>
+    <div class="empty-note" id="collectionEmpty">まだ何も退治していない。</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = n => "¥" + Math.round(n).toLocaleString("ja-JP");
+
+/* ---------- 質問バンク ----------
+   a = 物欲が強い答え（ダメージ小） / b = 冷静な答え（ダメージ大）
+   react は答えた直後に精霊が返す一言 */
+const QUESTIONS = [
+ { ph:1, q:"{n}、もう似たやつ持ってない？", a:["持ってるけど、これは別物だ",3,"別物…。その言い訳、何回目だ？"], b:["…言われてみれば持ってる",13,"だろう？ まずそれを使い倒してからだ。"] },
+ { ph:1, q:"{n}を置く場所、家にある？", a:["なんとかなる",4,"「なんとかなる」で増えた物が、今の部屋を作っている。"], b:["正直、ない",12,"場所がない物は、物ではなく荷物だ。"] },
+ { ph:1, q:"それ、来週の自分も欲しがってると思う？", a:["絶対欲しがってる",3,"来週の自分は、たいてい今より冷めている。"], b:["たぶん熱は冷めてる",11,"その予感、正しいことが多い。"] },
+ { ph:1, q:"{n}、セールじゃなかったら買ってた？", a:["定価でも買う",2,"ほう、そこまで言うなら聞き続ける価値はある。"], b:["セールだから欲しくなった",14,"欲しいのは物ではなく「安さ」だな。"] },
+ { ph:1, q:"買った直後の自分を想像して。1週間後は？", a:["毎日使ってる",3,"想像の中の自分は、いつも勤勉だ。"], b:["たぶん箱のまま…",13,"未来は見えているようだな。"] },
+ { ph:2, q:"{n}を買って、月に何回使う？ 正直に。", a:["週に何回も使う",3,"頻度が高いなら、まだ戦える。"], b:["月1回あるかどうか",15,"月1の物に、その値段は重い。"] },
+ { ph:2, q:"それを買う金で、別の欲しい物が買える。そっちはいいの？", a:["こっちの方が欲しい",4,"優先順位がはっきりしているのは良いことだ。…今のところは。"], b:["別のやつの方が欲しいかも",12,"心はもう移っている。"] },
+ { ph:2, q:"{n}のレビュー、低評価のやつ読んだ？", a:["読んだけど気にならない",4,"低評価は未来の自分の声だぞ。"], b:["読んだら微妙だった",11,"その「微妙」が答えだ。"] },
+ { ph:2, q:"今の生活で一番困ってること、{n}で解決する？", a:["解決する",3,"本当に？ それとも気分だけ？"], b:["関係ない",14,"困りごとと無関係な買い物は、ただの気分転換だ。"] },
+ { ph:2, q:"{n}、レンタルや借りるじゃダメなの？", a:["所有したい",4,"所有欲か。それが一番厄介だ。"], b:["借りれば十分だった",13,"必要だったのは物ではなく体験だったな。"] },
+ { ph:2, q:"買わずに済んだお金が貯まったら何に使う？ …{n}より欲しい物、あるよね？", a:["ない。今はこれが一番",3,"ふむ、集中しているな。"], b:["ある。それに回したい",12,"なら話は早い。"] },
+ { ph:3, q:"正直に聞く。{n}が欲しい理由、3つ言える？", a:["言える",4,"言葉にできる欲は強い。…だが続けよう。"], b:["2つ目で詰まる",16,"詰まった時点で、答えは出ている。"] },
+ { ph:3, q:"{n}を買った人の末路を想像して。だいたい何割が後悔してると思う？", a:["後悔は少ないはず",5,"根拠のない楽観は、財布を開かせる。"], b:["半分くらい後悔してそう",13,"その統計、信じてみたらどうだ。"] },
+ { ph:3, q:"今この瞬間、{n}じゃなくて「買う行為」そのものが楽しくない？", a:["物の方が欲しい",4,"…見抜けなかったか。まだ聞くぞ。"], b:["かも。ポチる快感の方かも",17,"核心だ。快感は3秒、支払いは来月だ。"] },
+ { ph:3, q:"{n}、1年後の自分は「買ってよかった」と言ってる？", a:["言ってる",4,"1年後の自分は優しい。今の自分が守るしかない。"], b:["言ってない気がする",15,"その直感を裏切るな。"] },
+ { ph:3, q:"最後に聞く。{n}がなくて、今日まで困ったことは？", a:["困ったことがある",5,"ほう…。それは認めよう。"], b:["一度も困ってない",18,"なくて困らなかった物は、なくても困らない物だ。"] },
+];
+const ESCALATION = [
+ "まだ欲しいか？ {n}のことを考える時間、もう{n2}分は使っている。時間もコストだぞ。",
+ "しつこいようだが聞く。{n}、本当に本当に必要か？",
+ "ここまで来たら意地か？ {n}への執着、少し怖くなってきたぞ。",
+ "認めたくないが強い。だがまだ聞く。{n}なしの人生、そんなに悪いか？",
+ "最終通告に近い。{n}を買う自分と、買わない自分、どっちが格好いい？",
+];
+
+/* ---------- 状態 ---------- */
+let store = JSON.parse(localStorage.getItem("kawaseneitor-v1") || "null");
+if (!store) store = { saved: 0, items: [] };
+let game = null;
+
+function saveStore(){ localStorage.setItem("kawaseneitor-v1", JSON.stringify(store)); }
+function renderStats(){
+  $("statSaved").textContent = fmt(store.saved);
+  $("statCount").textContent = store.items.length + " 件";
+  const ul = $("collectionList"); ul.innerHTML = "";
+  store.items.slice().reverse().forEach(it => {
+    const li = document.createElement("li");
+    li.innerHTML = "<span></span><span class='p'></span>";
+    li.children[0].textContent = it.name;
+    li.children[1].textContent = fmt(it.price);
+    ul.appendChild(li);
+  });
+  $("collectionEmpty").style.display = store.items.length ? "none" : "block";
+}
+
+/* ---------- ゲーム進行 ---------- */
+function startGame(){
+  const name = $("itemName").value.trim();
+  const price = Math.max(0, parseInt($("itemPrice").value || "0", 10) || 0);
+  if (!name) { $("itemName").focus(); return; }
+  game = { name, price, desire: 100, asked: 0, deck: QUESTIONS.slice(), startedAt: Date.now() };
+  $("startCard").classList.add("hidden");
+  $("endCard").classList.add("hidden");
+  $("quizCard").classList.remove("hidden");
+  $("targetName").textContent = name;
+  nextQuestion(true);
+}
+function pickQuestion(){
+  const ph = game.asked < 5 ? 1 : (game.asked < 10 ? 2 : 3);
+  let pool = game.deck.filter(q => q.ph === ph);
+  if (!pool.length) pool = game.deck;
+  if (!pool.length) return null;
+  const idx = Math.floor(Math.random() * pool.length);
+  const q = pool[idx];
+  game.deck.splice(game.deck.indexOf(q), 1);
+  return q;
+}
+function nextQuestion(first){
+  game.asked++;
+  const q = pickQuestion();
+  game.current = q;
+  $("qCount").textContent = "第" + game.asked + "問";
+  if (q) {
+    $("qText").textContent = q.q.replace(/\{n\}/g, game.name);
+    $("choiceA").textContent = q.a[0];
+    $("choiceB").textContent = q.b[0];
+  } else {
+    const mins = Math.max(1, Math.round((Date.now() - game.startedAt) / 60000));
+    const t = ESCALATION[Math.min(ESCALATION.length - 1, game.asked - QUESTIONS.length - 1 + ESCALATION.length > 0 ? Math.floor(Math.random()*ESCALATION.length) : 0)];
+    $("qText").textContent = t.replace(/\{n2\}/g, mins).replace(/\{n\}/g, game.name);
+    $("choiceA").textContent = "それでも欲しい";
+    $("choiceB").textContent = "…もういい気がしてきた";
+    game.current = { a:["",2,"意地だな。だが付き合おう。"], b:["",20,"そうだ、その気持ちが答えだ。"] };
+  }
+  if (!first) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function answer(side){
+  if (!game) return;
+  const data = side === "a" ? game.current.a : game.current.b;
+  game.desire = Math.max(0, game.desire - data[1]);
+  $("gaugeFill").style.width = game.desire + "%";
+  $("gaugeNum").textContent = game.desire + "%";
+  $("qReaction").innerHTML = "";
+  const b = document.createElement("b"); b.textContent = "精霊：";
+  $("qReaction").appendChild(b);
+  $("qReaction").appendChild(document.createTextNode(data[2]));
+  if (game.desire <= 0) { setTimeout(() => endGame(true), 650); return; }
+  if (game.asked >= 25) { setTimeout(() => endGame(false), 650); return; }
+  setTimeout(() => nextQuestion(false), 650);
+}
+function endGame(won){
+  $("quizCard").classList.add("hidden");
+  $("endCard").classList.remove("hidden");
+  const stamp = $("stampText");
+  if (won) {
+    stamp.textContent = "買わなくていい"; stamp.classList.remove("buy");
+    $("endText").textContent = "「" + game.name + "」への物欲は消えた。精霊との問答に勝ったのは、君の財布だ。";
+    if (game.price > 0) {
+      store.saved += game.price;
+      $("endSaved").textContent = fmt(game.price) + " を守った";
+      $("endSavedSub").textContent = "累計 " + fmt(store.saved + 0) + "（この金額は買ったつもり貯金に加算された）";
+    } else {
+      $("endSaved").textContent = "";
+      $("endSavedSub").textContent = "金額未入力のため、守った金額には加算されていない";
+    }
+    store.items.push({ name: game.name, price: game.price, date: new Date().toISOString().slice(0,10) });
+    saveStore(); renderStats();
+  } else {
+    stamp.textContent = "買ってもいい"; stamp.classList.add("buy");
+    $("endText").textContent = "25問聞いても物欲が消えなかった。ここまで揺らがないなら、それは衝動ではなく意志だ。「" + game.name + "」、買うがいい。ただし一度だけ、深呼吸してからな。";
+    $("endSaved").textContent = "";
+    $("endSavedSub").textContent = "この物はコレクションに入らない";
+  }
+  game = null;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("startBtn").addEventListener("click", startGame);
+$("choiceA").addEventListener("click", () => answer("a"));
+$("choiceB").addEventListener("click", () => answer("b"));
+$("giveupBtn").addEventListener("click", () => { if (game) { game.desire = 0; endGame(true); } });
+$("againBtn").addEventListener("click", () => {
+  $("endCard").classList.add("hidden");
+  $("startCard").classList.remove("hidden");
+  $("itemName").value = ""; $("itemPrice").value = "";
+  $("gaugeFill").style.width = "100%"; $("gaugeNum").textContent = "100%";
+});
+renderStats();
+</script>
+</body>
+</html>
