@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>カワセネイター — 買わせない魔神</title>
+<title>カワセネイター — 魔神のオカン</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:"Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", sans-serif; background:#0c0f1e; background-image:radial-gradient(#232a4a 1.2px, transparent 1.3px); background-size:22px 22px; color:#f2f0e6; min-height:100vh; padding:26px 16px 52px; }
@@ -52,6 +52,10 @@
   @keyframes slam { 0% { transform:scale(2.4) rotate(-14deg); opacity:0; } 60% { opacity:1; } 100% { transform:scale(1) rotate(-3deg); opacity:1; } }
   .verdict p { font-size:14px; line-height:1.9; color:#333; text-align:left; }
   .verdict .saved { font-size:27px; font-weight:900; margin:12px 0 2px; color:#14161f; }
+  .sentence { font-size:19px; font-weight:800; line-height:2.3; margin-top:10px; }
+  .sentence input { display:inline-block; width:auto; border:none; border-bottom:3px solid #e63329; border-radius:0; background:#fff; text-align:center; padding:2px 6px; font-size:19px; }
+  .sentence input.price { width:104px; }
+  .sentence input.name { width:190px; }
   .hidden { display:none !important; }
   .collection { margin-top:24px; }
   .collection h3 { font-size:11px; letter-spacing:.22em; color:#8f96b8; margin-bottom:9px; }
@@ -66,39 +70,77 @@
   <header>
     <div class="sub">THE ANTI-AKINATOR</div>
     <h1>カワセ<span class="accent">ネイター</span></h1>
-    <div class="tag">買おうとした瞬間、ランプから飛び出してくる魔神</div>
+    <div class="tag">買おうとした瞬間、ランプから飛び出してくる魔神のオカン</div>
   </header>
 
-  <div class="genie">
-    <svg width="150" height="128" viewBox="0 0 150 128" aria-label="カワセネイター">
-      <!-- ランプ -->
-      <path d="M48 112 Q75 104 102 112 L108 122 L42 122 Z" fill="#ffd23f" stroke="#14161f" stroke-width="3"/>
-      <path d="M30 116 Q42 110 48 113 L46 120 Q36 122 30 116Z" fill="#ffd23f" stroke="#14161f" stroke-width="3"/>
-      <circle cx="108" cy="114" r="6" fill="none" stroke="#14161f" stroke-width="3"/>
-      <!-- 煙 -->
-      <path d="M75 104 C58 92 66 80 75 72 C84 80 92 92 75 104Z" fill="#39406e"/>
-      <!-- 体 -->
-      <path d="M75 74 C52 64 46 44 56 32 C46 20 56 4 72 4 L78 4 C94 4 104 20 94 32 C104 44 98 64 75 74Z" fill="#4d6fe0" stroke="#14161f" stroke-width="3"/>
-      <!-- ターバン -->
-      <path d="M54 22 Q75 6 96 22 Q96 30 75 30 Q54 30 54 22Z" fill="#f4f1e4" stroke="#14161f" stroke-width="3"/>
-      <circle cx="75" cy="17" r="5" fill="#e63329" stroke="#14161f" stroke-width="2.5"/>
-      <!-- イヤリング -->
-      <circle cx="55" cy="40" r="3.5" fill="#ffd23f" stroke="#14161f" stroke-width="2"/>
-      <circle cx="95" cy="40" r="3.5" fill="#ffd23f" stroke="#14161f" stroke-width="2"/>
-      <!-- 目と眉 -->
-      <path d="M57 31 L69 34 M93 38 L82 33" stroke="#14161f" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="64" cy="44" r="4.6" fill="#fff"/><circle cx="86" cy="44" r="4.6" fill="#fff"/>
-      <circle cx="65" cy="45.5" r="2.3" fill="#14161f"/><circle cx="87" cy="45.5" r="2.3" fill="#14161f"/>
-      <path d="M56 40 Q64 37.5 72 40 M78 40 Q86 37.5 94 40" stroke="#4d6fe0" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <!-- 口：片側だけ上がったニヤリ -->
-      <path d="M66 59 Q76 61 85 52" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M85 52 l3 -1" stroke="#14161f" stroke-width="3" stroke-linecap="round"/>
-      <!-- 腕組み -->
-      <path d="M56 66 Q75 76 94 66" stroke="#14161f" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M58 72 Q75 64 92 72" stroke="#3b5cc4" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <!-- ×印の小物（買わせない） -->
-      <circle cx="118" cy="30" r="13" fill="#e63329" stroke="#14161f" stroke-width="3"/>
-      <path d="M112 24 L124 36 M124 24 L112 36" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  <div class="genie" id="charStage">
+    <svg id="svgLamp" width="170" height="167" viewBox="0 0 200 196" aria-label="魔法のランプ">
+      <circle cx="100" cy="66" r="7" fill="#2b3a67"/>
+      <circle cx="93" cy="90" r="10" fill="#46548c"/>
+      <circle cx="101" cy="118" r="14" fill="#6a76ad"/>
+      <path d="M62 168 Q64 154 84 152 L118 152 Q138 154 140 168 Q138 179 120 181 L82 181 Q64 179 62 168 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <path d="M62 162 L44 154 Q40 164 48 170 L64 172 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <circle cx="147" cy="164" r="7" fill="none" stroke="#14161f" stroke-width="3"/>
+      <path d="M88 152 Q100 142 112 152 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <circle cx="100" cy="141" r="4" fill="#d23b2e" stroke="#14161f" stroke-width="2"/>
+      <circle cx="100" cy="166" r="4.5" fill="#d23b2e"/>
+    </svg>
+    <svg id="svgNormal" class="hidden" width="170" height="167" viewBox="0 0 200 196" aria-label="魔神のオカン">
+      <ellipse cx="100" cy="146" rx="44" ry="15" fill="#2b3a67"/>
+      <ellipse cx="94" cy="124" rx="32" ry="12" fill="#2b3a67"/>
+      <ellipse cx="102" cy="106" rx="22" ry="9" fill="#2b3a67"/>
+      <path d="M64 118 L64 74 Q64 58 82 56 L118 56 Q136 58 136 74 L136 118 Q100 128 64 118 Z" fill="#2b3a67" stroke="#14161f" stroke-width="3"/>
+      <path d="M78 64 L122 64 L130 116 Q115 108 100 116 Q85 108 70 116 Z" fill="#f6ecd9" stroke="#14161f" stroke-width="3"/>
+      <path d="M82 98 Q90 106 98 98 M102 98 Q110 106 118 98" stroke="#14161f" stroke-width="2.5" fill="none"/>
+      <g><polygon points="136,92 149,85 149,99" fill="#d23b2e" stroke="#14161f" stroke-width="2.5"/><polygon points="136,92 125,84 123,95" fill="#d23b2e" stroke="#14161f" stroke-width="2.5"/><circle cx="136" cy="92" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/></g>
+      <path d="M28 168 Q30 156 48 154 L86 154 Q104 156 106 168 Q104 178 88 180 L46 180 Q30 178 28 168 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <path d="M28 164 L12 158 Q8 166 14 172 L30 174 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <circle cx="112" cy="166" r="6" fill="none" stroke="#14161f" stroke-width="3"/>
+      <path d="M58 154 Q67 146 76 154 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <circle cx="67" cy="145" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/>
+      <circle cx="67" cy="167" r="4" fill="#d23b2e"/>
+      <circle cx="76" cy="30" r="11" fill="#7a4a2b"/><circle cx="86" cy="18" r="12" fill="#7a4a2b"/><circle cx="100" cy="13" r="13" fill="#7a4a2b"/><circle cx="114" cy="17" r="12" fill="#7a4a2b"/><circle cx="125" cy="27" r="11" fill="#7a4a2b"/><circle cx="129" cy="39" r="9" fill="#7a4a2b"/><circle cx="71" cy="40" r="9" fill="#7a4a2b"/>
+      <rect x="92" y="46" width="16" height="14" fill="#f7cfa5"/>
+      <circle cx="100" cy="38" r="19" fill="#f7cfa5" stroke="#14161f" stroke-width="3"/>
+      <circle cx="80" cy="46" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/>
+      <circle cx="120" cy="46" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/>
+      <path d="M83 30 Q90 26 97 29 M103 31 Q110 29 117 31" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M84 38 Q90 35 96 38 M104 38 Q110 35 116 38" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="90" cy="41.5" r="1.8" fill="#14161f"/><circle cx="110" cy="41.5" r="1.8" fill="#14161f"/>
+      <path d="M100 43 Q102 47 100 49" stroke="#14161f" stroke-width="2" fill="none"/>
+      <path d="M92 52 Q100 50 107 52" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="68" y="82" width="66" height="14" rx="7" transform="rotate(14 101 89)" fill="#2b3a67" stroke="#14161f" stroke-width="3"/>
+      <rect x="68" y="82" width="66" height="14" rx="7" transform="rotate(-14 101 89)" fill="#2b3a67" stroke="#14161f" stroke-width="3"/>
+      <circle cx="131" cy="97" r="5" fill="#f7cfa5" stroke="#14161f" stroke-width="2.5"/>
+      <circle cx="71" cy="97" r="5" fill="#f7cfa5" stroke="#14161f" stroke-width="2.5"/>
+    </svg>
+    <svg id="svgBatsu" class="hidden" width="170" height="167" viewBox="0 0 200 196" aria-label="魔神のオカン・バツ">
+      <ellipse cx="100" cy="146" rx="44" ry="15" fill="#2b3a67"/>
+      <ellipse cx="94" cy="124" rx="32" ry="12" fill="#2b3a67"/>
+      <ellipse cx="102" cy="106" rx="22" ry="9" fill="#2b3a67"/>
+      <path d="M64 118 L64 74 Q64 58 82 56 L118 56 Q136 58 136 74 L136 118 Q100 128 64 118 Z" fill="#2b3a67" stroke="#14161f" stroke-width="3"/>
+      <path d="M78 64 L122 64 L130 116 Q115 108 100 116 Q85 108 70 116 Z" fill="#f6ecd9" stroke="#14161f" stroke-width="3"/>
+      <path d="M82 98 Q90 106 98 98 M102 98 Q110 106 118 98" stroke="#14161f" stroke-width="2.5" fill="none"/>
+      <g><polygon points="136,92 149,85 149,99" fill="#d23b2e" stroke="#14161f" stroke-width="2.5"/><polygon points="136,92 125,84 123,95" fill="#d23b2e" stroke="#14161f" stroke-width="2.5"/><circle cx="136" cy="92" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/></g>
+      <path d="M28 168 Q30 156 48 154 L86 154 Q104 156 106 168 Q104 178 88 180 L46 180 Q30 178 28 168 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <path d="M28 164 L12 158 Q8 166 14 172 L30 174 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <circle cx="112" cy="166" r="6" fill="none" stroke="#14161f" stroke-width="3"/>
+      <path d="M58 154 Q67 146 76 154 Z" fill="#e6a817" stroke="#14161f" stroke-width="3"/>
+      <circle cx="67" cy="145" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/>
+      <circle cx="67" cy="167" r="4" fill="#d23b2e"/>
+      <circle cx="76" cy="30" r="11" fill="#7a4a2b"/><circle cx="86" cy="18" r="12" fill="#7a4a2b"/><circle cx="100" cy="13" r="13" fill="#7a4a2b"/><circle cx="114" cy="17" r="12" fill="#7a4a2b"/><circle cx="125" cy="27" r="11" fill="#7a4a2b"/><circle cx="129" cy="39" r="9" fill="#7a4a2b"/><circle cx="71" cy="40" r="9" fill="#7a4a2b"/>
+      <rect x="92" y="46" width="16" height="14" fill="#f7cfa5"/>
+      <circle cx="100" cy="38" r="19" fill="#f7cfa5" stroke="#14161f" stroke-width="3"/>
+      <circle cx="80" cy="46" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/>
+      <circle cx="120" cy="46" r="3.5" fill="#d23b2e" stroke="#14161f" stroke-width="2"/>
+      <path d="M83 31 L97 35 M117 31 L103 35" stroke="#14161f" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M84 41 Q90 45 96 41 M104 41 Q110 45 116 41" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="100" cy="54" rx="5" ry="6.5" fill="#8e2f26" stroke="#14161f" stroke-width="2.5"/>
+      <g stroke="#d23b2e" stroke-width="3.5" stroke-linecap="round"><path d="M140 6 V18 M134 12 H146 M136 8 L144 16 M144 8 L136 16"/></g>
+      <rect x="62" y="80" width="78" height="15" rx="7" transform="rotate(36 101 88)" fill="#2b3a67" stroke="#14161f" stroke-width="3"/>
+      <rect x="62" y="80" width="78" height="15" rx="7" transform="rotate(-36 101 88)" fill="#2b3a67" stroke="#14161f" stroke-width="3"/>
+      <circle cx="131" cy="64" r="5" fill="#f7cfa5" stroke="#14161f" stroke-width="2.5"/>
+      <circle cx="71" cy="64" r="5" fill="#f7cfa5" stroke="#14161f" stroke-width="2.5"/>
     </svg>
   </div>
 
@@ -109,11 +151,8 @@
 
   <!-- 入力 -->
   <div class="card" id="startCard">
-    <h2>買おうとしてるもん、正直に書きなさい</h2>
-    <label>買おうとしている物</label>
-    <input id="itemName" type="text" placeholder="例：ワイヤレスイヤホン">
-    <label>金額（円）</label>
-    <input id="itemPrice" type="number" min="0" step="100" placeholder="例：12800">
+    <h2>正直に言いなさい</h2>
+    <p class="sentence"><input id="itemPrice" class="price" type="number" min="0" step="100" placeholder="12800">円の<input id="itemName" class="name" type="text" placeholder="ワイヤレスイヤホン">を<br>買おうと思うんだけど</p>
     <button class="big-btn" id="startBtn">ポチる（購入する）</button>
   </div>
 
@@ -125,7 +164,7 @@
     </div>
     <div class="q-count" id="qCount">第1問</div>
     <div class="question" id="qText"></div>
-    <div class="reaction" id="qReaction">ふふふ、待ちなさい。また余計な物を買おうとしておるな。私には結末が見えておるぞ。…では聞かせてもらおう。<span id="targetName"></span>、本当に必要か？</div>
+    <div class="reaction" id="qReaction">待ちなさい！ その指、止めなさい。あんた、また余計なもん買おうとしてるでしょ。…聞かせてもらおう。<span id="targetName"></span>、本当に必要か？</div>
     <div class="choices">
       <button class="choice" id="choiceA"></button>
       <button class="choice" id="choiceB"></button>
@@ -136,7 +175,7 @@
   <!-- 結論 -->
   <div class="card hidden" id="endCard">
     <div class="verdict">
-      <div style="font-size:11px; letter-spacing:.2em; color:#5a5e70;">魔神の結論</div>
+      <div style="font-size:11px; letter-spacing:.2em; color:#5a5e70;">オカンの結論</div>
       <div class="stamp" id="stampText">買わなくていい</div>
       <p id="endText"></p>
       <div class="saved" id="endSaved"></div>
@@ -181,7 +220,7 @@ const QUESTIONS = [
 /* バカバカしい強制質問：3問に1回混ざる。どっちを選んでも買わない方向に寄る */
 const SILLY = [
  { q:"{n}の値段で、うまい棒が何本買えるか知ってる？", a:["知らないし知りたくない",4,"逃げるな。だいたい{n}は、うまい棒換算で事件レベルの本数だ。"], b:["…考えたら負けな気がする",12,"その直感、正しい。"] },
- { q:"魔神の占い：その買い物、3日後に「なんで買ったんだっけ」になるらしい。", a:["占いは信じない",4,"信じなくていい。でも当たったとき思い出せ。"], b:["当たる気がする",13,"だろう？ 予感はだいたい当たる。"] },
+ { q:"オカンの占い：その買い物、3日後に「なんで買ったんだっけ」になるらしい。", a:["占いは信じない",4,"信じなくていい。でも当たったとき思い出せ。"], b:["当たる気がする",13,"だろう？ 予感はだいたい当たる。"] },
  { q:"{n}をカートに入れて寝たら、朝には熱が冷めてた経験…何回ある？", a:["数えたくない",5,"数えたくない数が、答えだ。"], b:["何回もある",14,"その朝の自分を、なぜ信じない。"] },
  { q:"今のこの物欲、深夜のテンションじゃない？ 時計見た？", a:["昼間でも同じ気持ちだ",4,"ふむ、では聞き続ける。"], b:["…深夜だった",15,"夜の判断は、朝の自分が後悔する。"] },
  { q:"{n}を持っている自分を、ちょっと自慢したいだけじゃない？", a:["使いたいから欲しい",4,"本当に？ もう一度だけ考えてみろ。"], b:["…自慢したい",13,"所有欲の正体は、だいたいそれだ。"] },
@@ -204,6 +243,11 @@ if (!store) store = { saved: 0, items: [] };
 let game = null;
 
 function saveStore(){ localStorage.setItem("kawaseneitor-v1", JSON.stringify(store)); }
+function setChar(state){
+  $("svgLamp").classList.toggle("hidden", state !== "lamp");
+  $("svgNormal").classList.toggle("hidden", state !== "normal");
+  $("svgBatsu").classList.toggle("hidden", state !== "batsu");
+}
 function renderStats(){
   $("statSaved").textContent = fmt(store.saved);
   $("statCount").textContent = store.items.length + " 件";
@@ -226,6 +270,7 @@ function startGame(){
   game = { name, price, desire: 100, asked: 0, neg: 0, deck: QUESTIONS.slice(), sillyDeck: SILLY.slice(), startedAt: Date.now() };
   $("startCard").classList.add("hidden");
   $("endCard").classList.add("hidden");
+  setChar("normal");
   if (Math.random() < 0.002) { endGame(false, "rare"); return; }
   $("quizCard").classList.remove("hidden");
   $("targetName").textContent = name;
@@ -275,7 +320,7 @@ function answer(side){
   gf.classList.remove("hit"); void gf.offsetWidth; gf.classList.add("hit");
   $("gaugeNum").textContent = game.desire + "%";
   $("qReaction").innerHTML = "";
-  const b = document.createElement("b"); b.textContent = "魔神：";
+  const b = document.createElement("b"); b.textContent = "オカン：";
   $("qReaction").appendChild(b);
   $("qReaction").appendChild(document.createTextNode(data[2].replace(/\{n\}/g, game.name)));
   if (game.neg >= 3) { setTimeout(() => endGame(true, "neg3"), 650); return; }
@@ -288,8 +333,9 @@ function endGame(won, reason){
   $("endCard").classList.remove("hidden");
   const stamp = $("stampText");
   if (reason === "rare") {
+    setChar("normal");
     stamp.textContent = "買ってもいい"; stamp.classList.add("buy");
-    $("endText").textContent = "ふふふ…今日は特別だ。なぜか虫の居所が良い。「" + game.name + "」、買ってもいい。文句は言わん。……確率は0.2%。激レアだぞ、大事にしろ。";
+    $("endText").textContent = "今日は特別や。なぜか虫の居所がええ。「" + game.name + "」、買ってもいい。文句は言わん。……確率は0.2%。激レアやで、大事にしぃや。";
     $("endSaved").textContent = "";
     $("endSavedSub").textContent = "激レア（0.2%）のため、コレクションには入らない";
     game = null;
@@ -297,10 +343,11 @@ function endGame(won, reason){
     return;
   }
   if (won) {
+    setChar("batsu");
     stamp.textContent = "買わなくていい"; stamp.classList.remove("buy");
     $("endText").textContent = reason === "neg3"
       ? "冷静な答えが3つ揃った。本心ではもう決まっていたはずだ。「" + game.name + "」は、買わなくていい。"
-      : "「" + game.name + "」への物欲は消えた。魔神との問答に勝ったのは、君の財布だ。";
+      : "「" + game.name + "」への物欲は消えた。オカンとの問答に勝ったのは、あんたの財布だ。";
     if (game.price > 0) {
       store.saved += game.price;
       $("endSaved").textContent = fmt(game.price) + " を守った";
@@ -328,10 +375,12 @@ $("giveupBtn").addEventListener("click", () => { if (game) { game.desire = 0; en
 $("againBtn").addEventListener("click", () => {
   $("endCard").classList.add("hidden");
   $("startCard").classList.remove("hidden");
+  setChar("lamp");
   $("itemName").value = ""; $("itemPrice").value = "";
   $("gaugeFill").style.width = "100%"; $("gaugeNum").textContent = "100%";
 });
 renderStats();
+setChar("lamp");
 
 /* ---------- 記録リセット（2段階確認） ---------- */
 let resetArmed = false, resetTimer = null;
