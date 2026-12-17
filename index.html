@@ -149,6 +149,18 @@ const QUESTIONS = [
  { ph:3, q:"{n}、1年後の自分は「買ってよかった」と言ってる？", a:["言ってる",4,"1年後の自分は優しい。今の自分が守るしかない。"], b:["言ってない気がする",15,"その直感を裏切るな。"] },
  { ph:3, q:"最後に聞く。{n}がなくて、今日まで困ったことは？", a:["困ったことがある",5,"ほう…。それは認めよう。"], b:["一度も困ってない",18,"なくて困らなかった物は、なくても困らない物だ。"] },
 ];
+/* バカバカしい強制質問：3問に1回混ざる。どっちを選んでも買わない方向に寄る */
+const SILLY = [
+ { q:"{n}の値段で、うまい棒が何本買えるか知ってる？", a:["知らないし知りたくない",4,"逃げるな。だいたい{n}は、うまい棒換算で事件レベルの本数だ。"], b:["…考えたら負けな気がする",12,"その直感、正しい。"] },
+ { q:"精霊の占い：その買い物、3日後に「なんで買ったんだっけ」になるらしい。", a:["占いは信じない",4,"信じなくていい。でも当たったとき思い出せ。"], b:["当たる気がする",13,"だろう？ 予感はだいたい当たる。"] },
+ { q:"{n}をカートに入れて寝たら、朝には熱が冷めてた経験…何回ある？", a:["数えたくない",5,"数えたくない数が、答えだ。"], b:["何回もある",14,"その朝の自分を、なぜ信じない。"] },
+ { q:"今のこの物欲、深夜のテンションじゃない？ 時計見た？", a:["昼間でも同じ気持ちだ",4,"ふむ、では聞き続ける。"], b:["…深夜だった",15,"夜の判断は、朝の自分が後悔する。"] },
+ { q:"{n}を持っている自分を、ちょっと自慢したいだけじゃない？", a:["使いたいから欲しい",4,"本当に？ もう一度だけ考えてみろ。"], b:["…自慢したい",13,"所有欲の正体は、だいたいそれだ。"] },
+ { q:"買った後、レシートを見て一瞬だけ静かになる未来、想像つく？", a:["つかない",4,"想像力は財布の味方だぞ。"], b:["つく",14,"その一瞬が、毎月の後悔の正体だ。"] },
+ { q:"{n}が届く頃には、欲しかった熱が配達より遅れて届く気がしない？", a:["しない",4,"届いた箱を開ける手の重さ、思い出してみろ。"], b:["する",13,"届くのは物、冷めるのは熱。それが通販だ。"] },
+ { q:"もし{n}が明日、急に無料で配られたら…正直、そんなに嬉しい？", a:["嬉しい",3,"無料なら嬉しい、か。つまり欲しいのは値段分の価値ではないのかもな。"], b:["無料でも置き場所に困る",16,"金以前の問題だったな。"] },
+ { q:"{n}を買う自分と買わない自分、映画の主人公っぽいのはどっち？", a:["買う自分",4,"主人公はだいたい散財して物語をややこしくする。"], b:["買わない自分",12,"渋い判断ができる主人公、いいぞ。"] },
+];
 const ESCALATION = [
  "まだ欲しいか？ {n}のことを考える時間、もう{n2}分は使っている。時間もコストだぞ。",
  "しつこいようだが聞く。{n}、本当に本当に必要か？",
@@ -182,7 +194,7 @@ function startGame(){
   const name = $("itemName").value.trim();
   const price = Math.max(0, parseInt($("itemPrice").value || "0", 10) || 0);
   if (!name) { $("itemName").focus(); return; }
-  game = { name, price, desire: 100, asked: 0, deck: QUESTIONS.slice(), startedAt: Date.now() };
+  game = { name, price, desire: 100, asked: 0, neg: 0, deck: QUESTIONS.slice(), sillyDeck: SILLY.slice(), startedAt: Date.now() };
   $("startCard").classList.add("hidden");
   $("endCard").classList.add("hidden");
   $("quizCard").classList.remove("hidden");
@@ -190,6 +202,11 @@ function startGame(){
   nextQuestion(true);
 }
 function pickQuestion(){
+  // 3問に1回はバカバカしい質問を混ぜる
+  if (game.asked % 3 === 0 && game.sillyDeck.length) {
+    const si = Math.floor(Math.random() * game.sillyDeck.length);
+    return game.sillyDeck.splice(si, 1)[0];
+  }
   const ph = game.asked < 5 ? 1 : (game.asked < 10 ? 2 : 3);
   let pool = game.deck.filter(q => q.ph === ph);
   if (!pool.length) pool = game.deck;
@@ -203,7 +220,7 @@ function nextQuestion(first){
   game.asked++;
   const q = pickQuestion();
   game.current = q;
-  $("qCount").textContent = "第" + game.asked + "問";
+  $("qCount").textContent = "第" + game.asked + "問" + (game.neg > 0 ? "　／　冷静な答え " + game.neg + " / 3" : "");
   if (q) {
     $("qText").textContent = q.q.replace(/\{n\}/g, game.name);
     $("choiceA").textContent = q.a[0];
@@ -221,24 +238,28 @@ function nextQuestion(first){
 function answer(side){
   if (!game) return;
   const data = side === "a" ? game.current.a : game.current.b;
+  if (side === "b") game.neg++;
   game.desire = Math.max(0, game.desire - data[1]);
   $("gaugeFill").style.width = game.desire + "%";
   $("gaugeNum").textContent = game.desire + "%";
   $("qReaction").innerHTML = "";
   const b = document.createElement("b"); b.textContent = "精霊：";
   $("qReaction").appendChild(b);
-  $("qReaction").appendChild(document.createTextNode(data[2]));
+  $("qReaction").appendChild(document.createTextNode(data[2].replace(/\{n\}/g, game.name)));
+  if (game.neg >= 3) { setTimeout(() => endGame(true, "neg3"), 650); return; }
   if (game.desire <= 0) { setTimeout(() => endGame(true), 650); return; }
   if (game.asked >= 25) { setTimeout(() => endGame(false), 650); return; }
   setTimeout(() => nextQuestion(false), 650);
 }
-function endGame(won){
+function endGame(won, reason){
   $("quizCard").classList.add("hidden");
   $("endCard").classList.remove("hidden");
   const stamp = $("stampText");
   if (won) {
     stamp.textContent = "買わなくていい"; stamp.classList.remove("buy");
-    $("endText").textContent = "「" + game.name + "」への物欲は消えた。精霊との問答に勝ったのは、君の財布だ。";
+    $("endText").textContent = reason === "neg3"
+      ? "冷静な答えが3つ揃った。本心ではもう決まっていたはずだ。「" + game.name + "」は、買わなくていい。"
+      : "「" + game.name + "」への物欲は消えた。精霊との問答に勝ったのは、君の財布だ。";
     if (game.price > 0) {
       store.saved += game.price;
       $("endSaved").textContent = fmt(game.price) + " を守った";
