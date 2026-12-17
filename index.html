@@ -86,11 +86,13 @@
       <circle cx="55" cy="40" r="3.5" fill="#ffd23f" stroke="#14161f" stroke-width="2"/>
       <circle cx="95" cy="40" r="3.5" fill="#ffd23f" stroke="#14161f" stroke-width="2"/>
       <!-- 目と眉 -->
-      <path d="M58 36 L68 33 M92 36 L82 33" stroke="#14161f" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M57 31 L69 34 M93 38 L82 33" stroke="#14161f" stroke-width="3.5" stroke-linecap="round"/>
       <circle cx="64" cy="44" r="4.6" fill="#fff"/><circle cx="86" cy="44" r="4.6" fill="#fff"/>
-      <circle cx="64" cy="45" r="2.3" fill="#14161f"/><circle cx="86" cy="45" r="2.3" fill="#14161f"/>
-      <!-- 口 -->
-      <path d="M67 60 Q75 55 83 60" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="65" cy="45.5" r="2.3" fill="#14161f"/><circle cx="87" cy="45.5" r="2.3" fill="#14161f"/>
+      <path d="M56 40 Q64 37.5 72 40 M78 40 Q86 37.5 94 40" stroke="#4d6fe0" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <!-- 口：片側だけ上がったニヤリ -->
+      <path d="M66 59 Q76 61 85 52" stroke="#14161f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M85 52 l3 -1" stroke="#14161f" stroke-width="3" stroke-linecap="round"/>
       <!-- 腕組み -->
       <path d="M56 66 Q75 76 94 66" stroke="#14161f" stroke-width="4" fill="none" stroke-linecap="round"/>
       <path d="M58 72 Q75 64 92 72" stroke="#3b5cc4" stroke-width="6" fill="none" stroke-linecap="round"/>
@@ -123,7 +125,7 @@
     </div>
     <div class="q-count" id="qCount">第1問</div>
     <div class="question" id="qText"></div>
-    <div class="reaction" id="qReaction">待ちなさい！！ また余計な物を買おうとしておるな。その指、止めなさい。…では聞かせてもらおう。<span id="targetName"></span>、本当に必要か？</div>
+    <div class="reaction" id="qReaction">ふふふ、待ちなさい。また余計な物を買おうとしておるな。私には結末が見えておるぞ。…では聞かせてもらおう。<span id="targetName"></span>、本当に必要か？</div>
     <div class="choices">
       <button class="choice" id="choiceA"></button>
       <button class="choice" id="choiceB"></button>
@@ -189,11 +191,11 @@ const SILLY = [
  { q:"{n}を買う自分と買わない自分、映画の主人公っぽいのはどっち？", a:["買う自分",4,"主人公はだいたい散財して物語をややこしくする。"], b:["買わない自分",12,"渋い判断ができる主人公、いいぞ。"] },
 ];
 const ESCALATION = [
- "まだ欲しいか？ {n}のことを考える時間、もう{n2}分は使っている。時間もコストだぞ。",
- "しつこいようだが聞く。{n}、本当に本当に必要か？",
- "ここまで来たら意地か？ {n}への執着、少し怖くなってきたぞ。",
- "認めたくないが強い。だがまだ聞く。{n}なしの人生、そんなに悪いか？",
- "最終通告に近い。{n}を買う自分と、買わない自分、どっちが格好いい？",
+ "ふふふ、まだ粘るか。{n}のことを考える時間、もう{n2}分だぞ？ 時間も金と同じだ。",
+ "私には見えるぞ…。{n}が3ヶ月後、部屋の隅で埃をかぶる姿がな。",
+ "強情だな。だがその強情、本当に物への愛か？ それとも、ただの意地か？",
+ "ふふふふ。ここまで来ると、もはや見届けたくなってきた。",
+ "最終通告だ。{n}を買う自分と、買わない自分。誇れるのは、どちらだ？",
 ];
 
 /* ---------- 状態 ---------- */
@@ -224,6 +226,7 @@ function startGame(){
   game = { name, price, desire: 100, asked: 0, neg: 0, deck: QUESTIONS.slice(), sillyDeck: SILLY.slice(), startedAt: Date.now() };
   $("startCard").classList.add("hidden");
   $("endCard").classList.add("hidden");
+  if (Math.random() < 0.002) { endGame(false, "rare"); return; }
   $("quizCard").classList.remove("hidden");
   $("targetName").textContent = name;
   nextQuestion(true);
@@ -277,13 +280,22 @@ function answer(side){
   $("qReaction").appendChild(document.createTextNode(data[2].replace(/\{n\}/g, game.name)));
   if (game.neg >= 3) { setTimeout(() => endGame(true, "neg3"), 650); return; }
   if (game.desire <= 0) { setTimeout(() => endGame(true), 650); return; }
-  if (game.asked >= 25) { setTimeout(() => endGame(false), 650); return; }
+  /* 買ってもいいは激レア抽選のみ。問答は物欲が消えるまで続く */
   setTimeout(() => nextQuestion(false), 650);
 }
 function endGame(won, reason){
   $("quizCard").classList.add("hidden");
   $("endCard").classList.remove("hidden");
   const stamp = $("stampText");
+  if (reason === "rare") {
+    stamp.textContent = "買ってもいい"; stamp.classList.add("buy");
+    $("endText").textContent = "ふふふ…今日は特別だ。なぜか虫の居所が良い。「" + game.name + "」、買ってもいい。文句は言わん。……確率は0.2%。激レアだぞ、大事にしろ。";
+    $("endSaved").textContent = "";
+    $("endSavedSub").textContent = "激レア（0.2%）のため、コレクションには入らない";
+    game = null;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   if (won) {
     stamp.textContent = "買わなくていい"; stamp.classList.remove("buy");
     $("endText").textContent = reason === "neg3"
@@ -301,7 +313,7 @@ function endGame(won, reason){
     saveStore(); renderStats();
   } else {
     stamp.textContent = "買ってもいい"; stamp.classList.add("buy");
-    $("endText").textContent = "25問聞いても物欲が消えなかった。ここまで揺らがないなら、それは衝動ではなく意志だ。「" + game.name + "」、買うがいい。ただし一度だけ、深呼吸してからな。";
+    $("endText").textContent = "ふふふ…まさか、ここまでとはな。25問聞いても物欲が消えなかった。ここまで揺らがないなら、それは衝動ではなく意志だ。「" + game.name + "」、買うがいい。ただし一度だけ、深呼吸してからな。私との問答のことは、忘れるなよ。";
     $("endSaved").textContent = "";
     $("endSavedSub").textContent = "この物はコレクションに入らない";
   }
